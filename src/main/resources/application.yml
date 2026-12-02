@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: search-engine
+  datasource:
+    url: jdbc:sqlserver://localhost:14330;databaseName=searchdb;encrypt=true;trustServerCertificate=true
+    username: sa
+    password: ${MSSQL_SA_PASSWORD:Search!Engine2026}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  jpa:
+    hibernate:
+      ddl-auto: update # 개발용. 운영 사용 금지
+    open-in-view: false
+    properties:
+      hibernate:
+        use_nationalized_character_data: true # 한글 NVARCHAR
+  elasticsearch:
+    uris: http://localhost:9200
+  jackson:
+    default-property-inclusion: non_null
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
