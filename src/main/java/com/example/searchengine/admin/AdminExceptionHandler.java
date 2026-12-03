@@ -5,10 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(assignableTypes = {
-        AdminApiController.class,
-        com.example.searchengine.index.IndexController.class
-})
+@RestControllerAdvice(basePackages = "com.example.searchengine")
 public class AdminExceptionHandler {
 
     @ExceptionHandler(AdminException.class)

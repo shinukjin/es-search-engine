@@ -1,22 +1,47 @@
+# 기본 설정: 단독 실행용 (H2 파일 DB를 메타 저장소로 사용).
+# 환경변수로 덮어쓴다 (Spring 표준 이름 사용). 예)
+#   SPRING_ELASTICSEARCH_URIS, SPRING_ELASTICSEARCH_USERNAME, SPRING_ELASTICSEARCH_PASSWORD
+#   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
+#   SPRING_JPA_HIBERNATE_DDL_AUTO, SEARCH_DEFINITIONS_DIR
+# 자세한 내용은 docs/deploy.md 참고.
 spring:
   application:
     name: search-engine
   datasource:
-    url: jdbc:sqlserver://localhost:14330;databaseName=searchdb;encrypt=true;trustServerCertificate=true
+    url: jdbc:h2:file:./data/search-meta;DB_CLOSE_ON_EXIT=FALSE
     username: sa
-    password: ${MSSQL_SA_PASSWORD:Search!Engine2026}
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
   jpa:
     hibernate:
-      ddl-auto: update # 개발용. 운영 사용 금지
+      ddl-auto: update # 개발/단독 실행용. 운영은 validate 또는 none + 스키마 사전 생성 권장
     open-in-view: false
     properties:
       hibernate:
-        use_nationalized_character_data: true # 한글 NVARCHAR
+        use_nationalized_character_data: false # MSSQL 메타 DB에서 한글이 필요하면 true (demo 프로파일은 true)
   elasticsearch:
     uris: http://localhost:9200
   jackson:
     default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true # /actuator/health/liveness, /readiness
+
+search:
+  cors:
+    # 임베드 위젯을 쓸 사이트 출처 (쉼표 구분). 비우면 다른 출처의 브라우저 호출을 허용하지 않는다. 환경변수 SEARCH_CORS_ALLOWED_ORIGINS
+    allowed-origins: ${SEARCH_CORS_ALLOWED_ORIGINS:}
+  admin:
+    username: admin
+    # password / api-key 는 환경변수 SEARCH_ADMIN_PASSWORD, SEARCH_ADMIN_API_KEY 로 지정 (docs/deploy.md)
+  definitions-dir: ./config/indexes # *.json 인덱스 정의를 기동 시 등록
+  sync:
+    poll-ms: 10000 # 주기 동기화 확인 간격
 
 springdoc:
   swagger-ui:

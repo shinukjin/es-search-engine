@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>상품 검색</title>
+    <title>검색</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" th:href="@{/css/search.css}">
 </head>
 <body>
 <header class="bar">
     <div class="bar-inner">
-        <a class="brand" th:href="@{/}">상품 검색</a>
+        <a class="brand" th:href="@{/}">검색</a>
+        <select id="indexSel" class="index-sel" aria-label="검색 대상" hidden></select>
         <form id="form" class="finder" role="search" autocomplete="off">
             <label class="sr-only" for="q">상품 검색어</label>
-            <input id="q" name="q" type="text" maxlength="100" placeholder="상품명, 브랜드, 카테고리로 검색"
+            <input id="q" name="q" type="text" maxlength="100" placeholder="검색어를 입력하세요"
                    role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" autofocus>
             <kbd class="hint" aria-hidden="true">/</kbd>
             <button id="clearBtn" type="button" class="clear" aria-label="검색어 지우기" hidden>×</button>
@@ -50,8 +51,10 @@
                 <button type="button" id="viewList" aria-pressed="false">목록</button>
             </div>
         </div>
+        <div id="facets" class="facets" hidden></div>
         <ul id="items" class="items"></ul>
         <div id="state" class="state" hidden></div>
+        <nav id="pager" class="pager" aria-label="페이지 이동" hidden></nav>
     </section>
 </main>
 <script th:src="@{/js/search.js}"></script>

@@ -32,6 +32,21 @@ public class AdminPageController {
         return "admin/logs";
     }
 
+    @GetMapping("/admin/indexes")
+    public String indexes() {
+        return "admin/indexes";
+    }
+
+    @GetMapping("/admin/api-keys")
+    public String apiKeys() {
+        return "admin/api-keys";
+    }
+
+    @GetMapping("/admin/synonyms")
+    public String synonyms() {
+        return "admin/synonyms";
+    }
+
     @GetMapping("/admin/debug")
     public String debug() {
         return "admin/debug";

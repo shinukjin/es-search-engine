@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** product 건수가 TOTAL 미만이면 전체 재생성한다. */
 @Slf4j
 @Component
+@org.springframework.context.annotation.Profile("demo")
 @RequiredArgsConstructor
 public class SampleDataLoader implements ApplicationRunner {
 

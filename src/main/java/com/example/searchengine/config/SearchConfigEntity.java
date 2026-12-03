@@ -21,7 +21,7 @@ public class SearchConfigEntity {
     @Column(length = 100)
     private String configKey;
 
-    @Column(nullable = false, columnDefinition = "NVARCHAR(MAX)")
+    @Column(nullable = false, length = 1_000_000) // DB별 큰 문자열 타입으로 매핑 (MSSQL nvarchar(max), MySQL mediumtext 등)
     private String configValue;
 
     @Column(nullable = false)

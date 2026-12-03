@@ -1,0 +1,11 @@
+# 데모/개발용: Docker MSSQL(docker compose up -d) + 샘플 데이터. 개발용 설정이므로 운영 사용 금지.
+spring:
+  datasource:
+    url: jdbc:sqlserver://localhost:14330;databaseName=searchdb;encrypt=true;trustServerCertificate=true
+    username: sa
+    password: ${MSSQL_SA_PASSWORD:Search!Engine2026}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  jpa:
+    properties:
+      hibernate:
+        use_nationalized_character_data: true # 한글 NVARCHAR

@@ -60,6 +60,33 @@ services:
     entrypoint: ["/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -C -S mssql -U sa -P \"$$MSSQL_SA_PASSWORD\" -i /init.sql"]
     restart: "no"
 
+  # 솔루션 앱 (단독 실행 모드: H2 메타 DB). docker compose --profile app up -d --build
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: se-app
+    environment:
+      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
+      # 관리자 계정/키. 비밀번호를 비우면 기동 로그에 임시 비밀번호가 출력된다.
+      - SEARCH_ADMIN_PASSWORD=${SEARCH_ADMIN_PASSWORD:-}
+      - SEARCH_ADMIN_API_KEY=${SEARCH_ADMIN_API_KEY:-}
+      # 소스 DB 비밀번호 등은 정의의 passwordEnv가 가리키는 환경변수로 전달한다. 예) SOURCE_DB_PASSWORD=${SOURCE_DB_PASSWORD:-}
+      - SOURCE_DB_PASSWORD=${SOURCE_DB_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    volumes:
+      - app-data:/app/data
+      - ./config:/app/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/actuator/health/liveness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
 volumes:
   es-data:
   mssql-data:
+  app-data:

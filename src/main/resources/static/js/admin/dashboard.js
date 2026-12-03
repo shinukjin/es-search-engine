@@ -52,8 +52,8 @@
             + (d.primaryShards != null ? ' · 주 샤드 ' + d.primaryShards + '개' : '')
             + (d.storeBytes != null ? ' · ' + A.fmtBytes(d.storeBytes) : '');
         $cards.replaceChildren(
-            card('검색 대상 상품 (ES)', big(d.esDocCount != null ? A.fmtNumber(d.esDocCount) + '건' : '-'), docSub),
-            card('원본 상품 (MSSQL)', big(A.fmtNumber(d.dbCount) + '건'), '색인의 기준 데이터'),
+            card('검색 대상 문서 (ES)', big(d.esDocCount != null ? A.fmtNumber(d.esDocCount) + '건' : '-'), docSub),
+            card('원본 데이터', big(A.fmtNumber(d.dbCount) + '건'), '색인의 기준 데이터'),
             card('검색 로그 (ES)', big(d.searchLogsCount != null ? A.fmtNumber(d.searchLogsCount) + '건' : '-'),
                 d.searchLogsExists ? '검색 로그 분석용' : '인덱스 없음'),
             (function () {
@@ -80,12 +80,12 @@
     $refresh.addEventListener('click', load);
 
     $reindex.addEventListener('click', async function () {
-        if (!window.confirm('products 인덱스를 삭제 후 MSSQL 전체 데이터로 다시 만듭니다. 계속할까요?')) return;
+        if (!window.confirm('선택한 인덱스를 삭제 후 원본 데이터 전체로 다시 만듭니다. 계속할까요?')) return;
         $reindex.disabled = true;
         $msg.className = 'muted';
         $msg.textContent = '색인 중...';
         try {
-            const r = await A.getJson('/api/admin/index/products', { method: 'POST' });
+            const r = await A.getJson('/api/admin/indexes/' + encodeURIComponent(A.currentIndex() || 'products') + '/reindex', { method: 'POST' });
             $msg.textContent = '완료: ' + A.fmtNumber(r.indexed) + '건 (' + r.tookMs + 'ms)';
             await load();
         } catch (e) {

@@ -25,6 +25,7 @@ public class SearchLogDocument {
     @Id
     private String id;
 
+    private String indexName;
     private String keyword;
     private Long resultCount;
     private Instant searchedAt;

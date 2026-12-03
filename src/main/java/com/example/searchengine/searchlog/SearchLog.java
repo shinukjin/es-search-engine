@@ -22,6 +22,10 @@ public class SearchLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 검색한 인덱스(논리 이름). 다중 인덱스 도입 전 기록은 null이며 products로 취급한다. */
+    @Column(length = 100)
+    private String indexName;
+
     @Column(nullable = false, length = 200)
     private String keyword;
 
@@ -31,7 +35,8 @@ public class SearchLog {
     @Column(nullable = false)
     private LocalDateTime searchedAt;
 
-    public SearchLog(String keyword, long resultCount) {
+    public SearchLog(String indexName, String keyword, long resultCount) {
+        this.indexName = indexName;
         this.keyword = keyword;
         this.resultCount = resultCount;
         this.searchedAt = LocalDateTime.now();

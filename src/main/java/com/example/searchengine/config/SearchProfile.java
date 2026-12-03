@@ -1,5 +1,7 @@
 package com.example.searchengine.config;
 
+import com.example.searchengine.definition.FieldDef;
+import com.example.searchengine.definition.IndexDefinition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -13,24 +15,27 @@ public record SearchProfile(
         @Schema(description = "off | AUTO | 1 | 2", example = "off") String fuzziness,
         @Schema(description = "기본 검색 size 제안 (1~50)", example = "20") int defaultSize) {
 
-    public static SearchProfile defaults() {
+    /** 인덱스 정의의 searchable 필드와 기본 가중치로 만든 프로파일. */
+    public static SearchProfile defaults(IndexDefinition def) {
         Map<String, Double> boosts = new LinkedHashMap<>();
-        boosts.put("name", 3.0);
-        boosts.put("brand", 2.0);
-        boosts.put("description", 1.0);
-        boosts.put("category", 1.0);
+        for (FieldDef f : def.fields()) {
+            if (f.searchable()) {
+                boosts.put(f.name(), f.boostOrOne());
+            }
+        }
         return new SearchProfile(boosts, "or", "best_fields", "", "off", 20);
     }
 
-    public SearchProfile normalized() {
+    /** 정의에 없는 필드는 버리고, 정의의 검색 대상 필드가 빠졌으면 0으로 채운다. */
+    public SearchProfile normalized(IndexDefinition def) {
         Map<String, Double> b = new LinkedHashMap<>();
         Map<String, Double> src = boosts == null ? Map.of() : boosts;
-        for (String f : new String[] {"name", "brand", "description", "category"}) {
-            double v = src.getOrDefault(f, 0.0);
-            if (v < 0) {
-                v = 0;
+        for (FieldDef f : def.fields()) {
+            if (!f.searchable()) {
+                continue;
             }
-            b.put(f, v);
+            double v = src.getOrDefault(f.name(), 0.0);
+            b.put(f.name(), v < 0 ? 0 : v);
         }
         String op = "and".equalsIgnoreCase(operator) ? "and" : "or";
         String type = switch (multiMatchType == null ? "" : multiMatchType) {

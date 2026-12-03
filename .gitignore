@@ -36,3 +36,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### 단독 실행 데이터(H2) ###
+data/

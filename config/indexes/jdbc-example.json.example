@@ -1,0 +1,24 @@
+{
+  "name": "customers",
+  "label": "고객",
+  "esIndex": "customers",
+  "sourceType": "jdbc",
+  "defaultIndex": true,
+  "sourceOptions": {
+    "url": "jdbc:postgresql://db.example.com:5432/crm",
+    "username": "readonly_user",
+    "passwordEnv": "SOURCE_DB_PASSWORD",
+    "table": "public.customers",
+    "keyColumn": "id",
+    "updatedColumn": "updated_at",
+    "deletedColumn": "is_deleted",
+    "syncIntervalSeconds": "60",
+    "map.name": "customer_name"
+  },
+  "fields": [
+    { "name": "name", "type": "text", "analyzer": "korean", "boost": 3, "searchable": true, "autocomplete": true, "keyword": false, "role": "title" },
+    { "name": "company", "type": "text", "analyzer": "korean", "boost": 2, "searchable": true, "autocomplete": false, "keyword": true, "role": "subtitle" },
+    { "name": "memo", "type": "text", "analyzer": "korean", "boost": 1, "searchable": true, "autocomplete": false, "keyword": false, "role": "body" },
+    { "name": "grade", "type": "keyword", "boost": 1, "searchable": false, "autocomplete": false, "keyword": false, "role": "tag" }
+  ]
+}

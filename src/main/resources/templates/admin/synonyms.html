@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('동의어 사전')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav('synonyms')}"></nav>
+<main class="page">
+    <h1>동의어 사전</h1>
+    <p class="desc">검색할 때 단어를 같은 뜻의 다른 단어로도 찾게 합니다. 저장하면 재색인 없이 바로 검색에 반영됩니다. 선택한 인덱스에만 적용됩니다.</p>
+    <div id="msg"></div>
+    <div class="card">
+        <h2>규칙 <span class="muted" id="count"></span></h2>
+        <textarea id="rules" rows="16" spellcheck="false" aria-label="동의어 규칙" placeholder="노트북, 랩탑, 랩톱&#10;이어폰, 이어버드&#10;티비 => 텔레비전"></textarea>
+        <p class="muted">한 줄에 규칙 하나. <code>a, b, c</code> 는 서로 같은 뜻(어느 쪽으로 검색해도 모두 찾음), <code>a =&gt; b</code> 는 a를 b로 바꿔 검색합니다. <code>#</code>으로 시작하는 줄은 무시합니다.</p>
+        <div class="toolbar">
+            <button type="button" id="saveBtn" class="primary">저장</button>
+            <span class="muted" id="status"></span>
+        </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+        <h2>적용 확인</h2>
+        <p class="muted">동의어는 이 기능을 넣은 뒤 한 번이라도 전체 색인한 인덱스에만 동작합니다. 이전에 만든 인덱스라면 <a th:href="@{/admin/indexes}">인덱스 정의</a>에서 전체 색인을 한 번 실행하세요.</p>
+    </div>
+</main>
+<script th:src="@{/js/admin/common.js}"></script>
+<script th:src="@{/js/admin/synonyms.js}"></script>
+</body>
+</html>

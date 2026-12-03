@@ -1,5 +1,6 @@
 {
   "properties": {
+    "indexName": { "type": "keyword" },
     "keyword": { "type": "keyword" },
     "resultCount": { "type": "long" },
     "searchedAt": { "type": "date" },

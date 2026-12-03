@@ -12,10 +12,7 @@
         <h2>검색 프로파일 (즉시 반영)</h2>
         <p class="muted">필드 중요도 0이면 해당 필드는 검색에서 제외됩니다.</p>
         <div class="grid cols-2" style="margin-top:8px">
-            <label>name 가중치 <input id="bName" type="number" min="0" max="20" step="0.5"></label>
-            <label>brand 가중치 <input id="bBrand" type="number" min="0" max="20" step="0.5"></label>
-            <label>description 가중치 <input id="bDesc" type="number" min="0" max="20" step="0.5"></label>
-            <label>category 가중치 <input id="bCat" type="number" min="0" max="20" step="0.5"></label>
+            <span id="boostInputs" style="display:contents"></span>
             <label>연산자
                 <select id="operator"><option value="or">OR</option><option value="and">AND</option></select>
             </label>

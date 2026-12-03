@@ -51,10 +51,21 @@
     }
 
     function fillSearch(p) {
-        document.getElementById('bName').value = p.boosts.name;
-        document.getElementById('bBrand').value = p.boosts.brand;
-        document.getElementById('bDesc').value = p.boosts.description;
-        document.getElementById('bCat').value = p.boosts.category;
+        // 인덱스 정의의 검색 대상 필드마다 가중치 입력칸을 만든다.
+        const box = document.getElementById('boostInputs');
+        box.replaceChildren();
+        Object.keys(p.boosts).forEach(function (field) {
+            const label = A.el('label', null, field + ' 가중치');
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.max = '20';
+            input.step = '0.5';
+            input.dataset.field = field;
+            input.value = p.boosts[field];
+            label.appendChild(input);
+            box.appendChild(label);
+        });
         document.getElementById('operator').value = p.operator;
         document.getElementById('mmType').value = p.multiMatchType;
         document.getElementById('msm').value = p.minimumShouldMatch || '';
@@ -64,12 +75,9 @@
 
     function readSearch() {
         return {
-            boosts: {
-                name: Number(document.getElementById('bName').value),
-                brand: Number(document.getElementById('bBrand').value),
-                description: Number(document.getElementById('bDesc').value),
-                category: Number(document.getElementById('bCat').value)
-            },
+            boosts: Object.fromEntries(Array.from(document.querySelectorAll('#boostInputs input')).map(function (i) {
+                return [i.dataset.field, Number(i.value)];
+            })),
             operator: document.getElementById('operator').value,
             multiMatchType: document.getElementById('mmType').value,
             minimumShouldMatch: document.getElementById('msm').value,
@@ -114,7 +122,7 @@
             tr.appendChild(cell(f.name));
             tr.appendChild(cell(TYPE_KO[f.type] || f.type));
             tr.appendChild(cell(f.analyzer ? f.analyzer + (f.searchAnalyzer ? ' / 검색시: ' + f.searchAnalyzer : '') : '-'));
-            tr.appendChild(cell(FIELD_KO[f.name] || ''));
+            tr.appendChild(cell((!A.currentIndex() || A.currentIndex() === 'products') ? (FIELD_KO[f.name] || '') : ''));
             body.appendChild(tr);
         });
 
@@ -173,12 +181,12 @@
     document.getElementById('saveIndexJson').addEventListener('click', function () { saveIndex(false); });
 
     document.getElementById('reindexBtn').addEventListener('click', async function () {
-        if (!window.confirm('products 인덱스를 삭제 후 저장된 색인 설정으로 다시 만듭니다. 계속할까요?')) return;
+        if (!window.confirm('선택한 인덱스를 삭제 후 저장된 색인 설정으로 다시 만듭니다. 계속할까요?')) return;
         $msg.replaceChildren();
         const btn = document.getElementById('reindexBtn');
         btn.disabled = true;
         try {
-            const r = await A.getJson('/api/admin/index/products', { method: 'POST' });
+            const r = await A.getJson('/api/admin/indexes/' + encodeURIComponent(A.currentIndex() || 'products') + '/reindex', { method: 'POST' });
             $msg.appendChild(A.el('p', 'muted',
                 '재색인 완료: ' + A.fmtNumber(r.indexed) + '건, ' + A.fmtNumber(r.tookMs) + 'ms'));
             await loadLiveMapping();

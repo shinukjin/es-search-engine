@@ -11,7 +11,7 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 
 ## 실행
 - 인프라: `docker compose up -d`
-- 앱: `./gradlew bootRun`
+- 앱(데모, MSSQL+샘플): `./gradlew bootRun` (demo 프로파일 기본). 단독 실행: `java -jar build/libs/search-engine.jar` (H2 메타 DB, `config/indexes/*.json` 정의 로드, `docs/deploy.md`)
 - Swagger: `/swagger-ui.html`, 테스트 화면: `/`, 관리 화면: `/admin`
 
 ## 응답/토큰 규칙
@@ -26,7 +26,7 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
   - 승인 시 최소 검증만 수행. 거절 시 바로 다음 단계.
 - 단위 테스트 코드는 작성하지 않는다 (필요 시 사용자에게 확인).
 - 계획에 없는 기능/의존성 추가 전 반드시 사용자 확인.
-- 범위 밖(제외): alias 무중단 재색인. 하이라이팅/페이징/필터·집계/동의어는 솔루션화 S6에서 재조정 (`docs/solution-plan.md`).
+- 범위 밖(제외): alias 무중단 재색인. 하이라이팅/페이징/필터·집계/동의어는 S6에서 구현 완료 (`docs/solution-plan.md`).
 - 개발용 설정(`xpack.security.enabled=false`, `ddl-auto: update`)은 운영 사용 금지.
 
 ## 현재 진행 단계
@@ -43,7 +43,7 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 - [x] Phase 9: Thymeleaf 테스트 화면 (`/`, `templates/search.html`, `static/js/search.js`)
 - [x] 한국어 관리 화면 `/admin` (대시보드/분석기/검색 디버그/설정·매핑/통계/검색 로그). 컨트롤러 `admin/`, API `/api/admin/*`(읽기 전용, 인증 없음), 템플릿 `templates/admin/`, JS `static/js/admin/`, Chart.js는 `static/js/vendor/`에 로컬 포함
 - 기존 Phase 완료. 현재: 솔루션화 (`docs/solution-plan.md`) S1(도메인 일반화·다중 인덱스) → S2(JDBC 커넥터·증분 동기화, MSSQL/MySQL/PostgreSQL) → S3(외부화·Docker+단독 jar) → S4~S7. 각 단계 끝에 검증 여부 확인.
-- [ ] S1  [ ] S2  [ ] S3  [ ] S4  [ ] S5  [ ] S6  [ ] S7
+- [x] S1 (코드 완료, 미검증)  [x] S2 (JDBC 커넥터·증분 동기화, 코드 완료·미검증)  [x] S3 (단독 jar 기동 스모크 확인, 나머지 미검증)  [~] S4 (관리 인증·API 키 관리·헬스체크 완료, ES 보안/ddl 운영 설정은 문서화만)  [x] S5 (통계·문구 일반화, 인덱스 정의 폼 UI)  [x] S6 (페이징·필터/패싯·하이라이팅·검색시점 동의어 `/admin/synonyms`, products에서 검증)  [x] S7 (임베드 `/widget.js`, CORS `SEARCH_CORS_ALLOWED_ORIGINS`, `docs/client-api.md`; 외부 출처 페이지에서 검증)
 
 ## 주의점
 - MSSQL 한글: `hibernate.use_nationalized_character_data: true` (NVARCHAR)
@@ -56,4 +56,5 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 - Boot 4: 모듈형 스타터 (`spring-boot-starter-webmvc` 등). 생성된 기본 테스트 클래스는 삭제함
 - 검색 로그 저장은 `@Async` (`@EnableAsync`)
 - 컨트롤러 파라미터 검증(`@NotBlank` 등)은 클래스에 `@Validated`를 붙이지 말 것 (붙이면 400이 아니라 500 응답)
+- 관리 인증: `AdminAuthFilter`(Basic/`X-Admin-Key`, 비번 미설정 시 demo는 해제·그 외는 임시 비번 로그 출력). 검색 API 키: `apikey/` + `ApiKeyFilter`, 관리 화면 `/admin/api-keys`, 기본은 공개(키 필수 토글은 DB `search_api_key_required`)
 - `.env`는 git 제외. 새 환경은 `.env.example` 복사

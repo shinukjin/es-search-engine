@@ -13,19 +13,19 @@
 
     const TABS = {
         recent: {
-            hint: '가장 최근 검색 50건입니다. 기간 선택은 적용되지 않습니다. (MSSQL)',
+            hint: '가장 최근 검색 50건입니다. 기간 선택은 적용되지 않습니다.',
             head: ['검색어', '결과 수', '검색 시각'],
             url: function () { return '/api/admin/logs/recent?size=50'; },
             row: function (r) { return [r.keyword, A.fmtNumber(r.resultCount), A.fmtDateTime(r.searchedAt)]; }
         },
         zero: {
-            hint: '결과가 0건이었던 검색어입니다. 동의어/사전 보강 후보로 활용하세요. (MSSQL)',
+            hint: '결과가 0건이었던 검색어입니다. 동의어/사전 보강 후보로 활용하세요.',
             head: ['검색어', '검색 횟수'],
             url: function () { return '/api/admin/logs/zero-result?days=' + $days.value; },
             row: function (r) { return [r.keyword, A.fmtNumber(r.count)]; }
         },
         popular: {
-            hint: '선택한 기간 동안 가장 많이 검색된 상위 20개입니다. (MSSQL)',
+            hint: '선택한 기간 동안 가장 많이 검색된 상위 20개입니다.',
             head: ['순위', '검색어', '검색 횟수'],
             url: function () { return '/api/admin/logs/popular?days=' + $days.value; },
             row: function (r, i) { return [String(i + 1), r.keyword, A.fmtNumber(r.count)]; }

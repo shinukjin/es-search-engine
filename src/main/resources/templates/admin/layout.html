@@ -10,6 +10,10 @@
 <body>
 <nav th:fragment="nav(active)" class="side" aria-label="관리 메뉴">
     <a class="brand" th:href="@{/admin}">검색엔진 관리</a>
+    <label class="idx-pick">대상 인덱스
+        <select id="adminIndex" aria-label="관리 대상 인덱스"></select>
+    </label>
+
     <div class="group">
         <p class="group-title">현황</p>
         <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'" th:attr="aria-current=${active == 'dashboard'} ? 'page'">대시보드</a>
@@ -20,7 +24,13 @@
         <p class="group-title">검색 품질</p>
         <a th:href="@{/admin/analyzer}" th:classappend="${active == 'analyzer'} ? 'active'" th:attr="aria-current=${active == 'analyzer'} ? 'page'">분석기 테스트</a>
         <a th:href="@{/admin/debug}" th:classappend="${active == 'debug'} ? 'active'" th:attr="aria-current=${active == 'debug'} ? 'page'">검색 디버그</a>
+        <a th:href="@{/admin/synonyms}" th:classappend="${active == 'synonyms'} ? 'active'" th:attr="aria-current=${active == 'synonyms'} ? 'page'">동의어 사전</a>
         <a th:href="@{/admin/mapping}" th:classappend="${active == 'mapping'} ? 'active'" th:attr="aria-current=${active == 'mapping'} ? 'page'">설정/매핑</a>
+    </div>
+    <div class="group">
+        <p class="group-title">운영</p>
+        <a th:href="@{/admin/indexes}" th:classappend="${active == 'indexes'} ? 'active'" th:attr="aria-current=${active == 'indexes'} ? 'page'">인덱스 정의</a>
+        <a th:href="@{/admin/api-keys}" th:classappend="${active == 'apikeys'} ? 'active'" th:attr="aria-current=${active == 'apikeys'} ? 'page'">API 키</a>
     </div>
     <div class="group ext">
         <p class="group-title">바로가기</p>

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 /** search_logs 건수가 TOTAL 미만이면 분석용 더미 로그를 ES에만 채운다. */
 @Slf4j
 @Component
+@org.springframework.context.annotation.Profile("demo")
 @Order(100)
 @RequiredArgsConstructor
 public class SampleSearchLogLoader implements ApplicationRunner {

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('인덱스 정의')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav('indexes')}"></nav>
+<main class="page">
+    <h1>인덱스 정의</h1>
+    <p class="desc">검색할 데이터(도메인)를 정의합니다. 필드와 역할을 설정하면 검색, 자동완성, 통계, 검색 화면이 그에 맞게 동작합니다. 저장한 뒤 "전체 색인"을 실행해야 반영됩니다.</p>
+    <div id="msg"></div>
+
+    <div class="card">
+        <div class="toolbar">
+            <select id="pick" aria-label="정의 선택"></select>
+            <button type="button" id="newBtn">새 정의</button>
+            <button type="button" id="saveBtn" class="primary">저장</button>
+            <button type="button" id="testBtn">소스 연결 테스트</button>
+            <button type="button" id="reindexBtn">전체 색인</button>
+            <button type="button" id="syncBtn">증분 동기화</button>
+            <button type="button" id="deleteBtn">삭제</button>
+        </div>
+        <p class="muted" id="syncState"></p>
+
+        <div class="seg" role="group" aria-label="편집 방식">
+            <button type="button" id="modeForm" aria-pressed="true">폼</button>
+            <button type="button" id="modeJson" aria-pressed="false">JSON</button>
+        </div>
+
+        <div id="formView">
+            <div class="def-grid">
+                <label>이름 (API 경로에 사용) <input id="fName" type="text" maxlength="50" placeholder="products"></label>
+                <label>표시 이름 <input id="fLabel" type="text" maxlength="100" placeholder="상품"></label>
+                <label>ES 인덱스 이름 <input id="fEs" type="text" maxlength="100" placeholder="비우면 이름과 같음"></label>
+                <label>데이터 소스 <select id="fSource"></select></label>
+                <label class="check"><input id="fDefault" type="checkbox"> 기본 인덱스</label>
+            </div>
+
+            <h3 class="sub-title">데이터 소스 옵션</h3>
+            <p class="muted" id="sourceHelp"></p>
+            <table class="edit-table">
+                <thead><tr><th style="width:34%">옵션</th><th>값</th><th style="width:70px"></th></tr></thead>
+                <tbody id="optRows"></tbody>
+            </table>
+            <p style="margin-top:8px">
+                <button type="button" id="addOpt">옵션 추가</button>
+                <button type="button" id="fillJdbc">DB(JDBC) 옵션 채우기</button>
+            </p>
+
+            <h3 class="sub-title">필드</h3>
+            <table class="edit-table">
+                <thead><tr>
+                    <th>필드명</th><th style="width:110px">타입</th><th style="width:100px">분석기</th><th style="width:80px">가중치</th>
+                    <th style="width:60px">검색</th><th style="width:70px">자동완성</th><th style="width:70px">keyword</th>
+                    <th style="width:150px">화면 역할</th><th style="width:70px"></th>
+                </tr></thead>
+                <tbody id="fieldRows"></tbody>
+            </table>
+            <p style="margin-top:8px"><button type="button" id="addField">필드 추가</button></p>
+            <p class="muted">검색: 검색어와 비교할 필드(text/keyword). 자동완성: 앞부분 일치 후보를 만들 text 필드. keyword: 집계(통계)용 서브필드.
+                역할: title(제목), subtitle(보조 제목), body(본문), price(숫자 값), tag(분류), date(날짜), image, none.</p>
+        </div>
+
+        <div id="jsonView" hidden>
+            <label style="display:block">정의 JSON
+                <textarea id="json" rows="26" spellcheck="false"></textarea>
+            </label>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/admin/common.js}"></script>
+<script th:src="@{/js/admin/indexes.js}"></script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 package com.example.searchengine.config;
 
 import com.example.searchengine.admin.AdminException;
+import com.example.searchengine.definition.IndexDefinition;
+import com.example.searchengine.definition.MappingGenerator;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -28,27 +30,36 @@ public class SearchConfigService {
     private final SearchConfigRepository repository;
     private final ObjectMapper objectMapper;
 
-    public SearchProfile getSearchProfile() {
-        return repository.findById(KEY_SEARCH_PROFILE)
-                .map(e -> readProfile(e.getConfigValue()))
-                .orElseGet(SearchProfile::defaults)
-                .normalized();
+    /** 기본 인덱스(products)는 기존 키를 그대로 쓰고, 나머지는 "키:이름"으로 저장한다. */
+    private static String key(String base, IndexDefinition def) {
+        return "products".equals(def.name()) ? base : base + ":" + def.name();
+    }
+
+    public SearchProfile getSearchProfile(IndexDefinition def) {
+        return repository.findById(key(KEY_SEARCH_PROFILE, def))
+                .map(e -> readProfile(e.getConfigValue(), def))
+                .orElseGet(() -> SearchProfile.defaults(def))
+                .normalized(def);
     }
 
     @Transactional
-    public SearchProfile saveSearchProfile(SearchProfile profile) {
-        SearchProfile normalized = (profile == null ? SearchProfile.defaults() : profile).normalized();
+    public SearchProfile saveSearchProfile(IndexDefinition def, SearchProfile profile) {
+        SearchProfile normalized = (profile == null ? SearchProfile.defaults(def) : profile).normalized(def);
         if (normalized.boosts().values().stream().allMatch(v -> v == 0)) {
             throw new AdminException(HttpStatus.BAD_REQUEST, "검색 필드를 하나 이상 선택하세요 (가중치 > 0).");
         }
-        writeJson(KEY_SEARCH_PROFILE, normalized);
+        writeJson(key(KEY_SEARCH_PROFILE, def), normalized);
         return normalized;
     }
 
-    public IndexConfigView getIndexConfig() {
-        String settingsJson = getOrDefaultClasspath(KEY_INDEX_SETTINGS, "elasticsearch/product-settings.json");
-        String mappingsJson = getOrDefaultClasspath(KEY_INDEX_MAPPINGS, "elasticsearch/product-mappings.json");
-        return toIndexView(settingsJson, mappingsJson);
+    public IndexConfigView getIndexConfig(IndexDefinition def) {
+        return toIndexView(getIndexSettingsJson(def), getIndexMappingsJson(def));
+    }
+
+    /** 정의의 필드가 바뀌면 저장된 mappings 덮어쓰기를 지워 정의에서 다시 생성되게 한다. */
+    @Transactional
+    public void resetMappingsOverride(IndexDefinition def) {
+        repository.deleteById(key(KEY_INDEX_MAPPINGS, def));
     }
 
     /**
@@ -56,7 +67,7 @@ public class SearchConfigService {
      * applyForm=false면 JSON 원문을 그대로 저장하고 폼 필드는 무시(JSON 우선).
      */
     @Transactional
-    public IndexConfigView saveIndexConfig(IndexConfigView view, boolean applyForm) {
+    public IndexConfigView saveIndexConfig(IndexDefinition def, IndexConfigView view, boolean applyForm) {
         if (view == null) {
             throw new AdminException(HttpStatus.BAD_REQUEST, "색인 설정 본문이 비어 있습니다.");
         }
@@ -81,22 +92,28 @@ public class SearchConfigService {
         } catch (Exception e) {
             throw new AdminException(HttpStatus.BAD_REQUEST, "JSON 형식이 올바르지 않습니다: " + e.getMessage());
         }
-        saveRaw(KEY_INDEX_SETTINGS, settingsJson);
-        saveRaw(KEY_INDEX_MAPPINGS, mappingsJson);
+        saveRaw(key(KEY_INDEX_SETTINGS, def), settingsJson);
+        saveRaw(key(KEY_INDEX_MAPPINGS, def), mappingsJson);
         return toIndexView(settingsJson, mappingsJson);
     }
 
-    public String getIndexSettingsJson() {
-        return getOrDefaultClasspath(KEY_INDEX_SETTINGS, "elasticsearch/product-settings.json");
+    public String getIndexSettingsJson(IndexDefinition def) {
+        return getOrDefault(key(KEY_INDEX_SETTINGS, def), () -> readClasspath("elasticsearch/default-settings.json"));
     }
 
-    public String getIndexMappingsJson() {
-        return getOrDefaultClasspath(KEY_INDEX_MAPPINGS, "elasticsearch/product-mappings.json");
+    public String getIndexMappingsJson(IndexDefinition def) {
+        return getOrDefault(key(KEY_INDEX_MAPPINGS, def), () -> {
+            try {
+                return objectMapper.writeValueAsString(MappingGenerator.mappings(def));
+            } catch (Exception e) {
+                throw new IllegalStateException("mappings 생성 실패", e);
+            }
+        });
     }
 
     /** multi_match fields 인자용 "name^3" 목록. 가중치 0은 제외. */
-    public List<String> searchFields() {
-        SearchProfile p = getSearchProfile();
+    public List<String> searchFields(IndexDefinition def) {
+        SearchProfile p = getSearchProfile(def);
         List<String> fields = new ArrayList<>();
         p.boosts().forEach((field, boost) -> {
             if (boost != null && boost > 0) {
@@ -181,10 +198,10 @@ public class SearchConfigService {
         return on;
     }
 
-    private String getOrDefaultClasspath(String key, String classpath) {
+    private String getOrDefault(String key, java.util.function.Supplier<String> fallback) {
         return repository.findById(key)
                 .map(SearchConfigEntity::getConfigValue)
-                .orElseGet(() -> readClasspath(classpath));
+                .orElseGet(fallback);
     }
 
     private void writeJson(String key, Object value) {
@@ -201,12 +218,12 @@ public class SearchConfigService {
         repository.save(entity);
     }
 
-    private SearchProfile readProfile(String json) {
+    private SearchProfile readProfile(String json, IndexDefinition def) {
         try {
             return objectMapper.readValue(json, SearchProfile.class);
         } catch (Exception e) {
             log.warn("search_profile 파싱 실패, 기본값 사용: {}", e.getMessage());
-            return SearchProfile.defaults();
+            return SearchProfile.defaults(def);
         }
     }
 

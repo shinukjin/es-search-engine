@@ -24,10 +24,10 @@ public class SearchLogService {
 
     /** 검색 응답을 지연시키지 않도록 비동기로 저장한다. MSSQL + ES 이중 적재. 실패해도 검색에는 영향 없음. */
     @Async
-    public void saveAsync(String keyword, long resultCount) {
+    public void saveAsync(String indexName, String keyword, long resultCount) {
         String normalized = normalize(keyword);
         try {
-            searchLogRepository.save(new SearchLog(normalized, resultCount));
+            searchLogRepository.save(new SearchLog(indexName, normalized, resultCount));
         } catch (Exception e) {
             log.warn("검색 로그 MSSQL 저장 실패: {}", e.getMessage());
         }
@@ -35,6 +35,7 @@ public class SearchLogService {
             searchLogIndexService.ensureIndex();
             elasticsearchOperations.save(SearchLogDocument.builder()
                     .id(UUID.randomUUID().toString())
+                    .indexName(indexName)
                     .keyword(normalized)
                     .resultCount(resultCount)
                     .searchedAt(Instant.now())
@@ -53,18 +54,18 @@ public class SearchLogService {
         return normalized;
     }
 
-    public List<SearchLogItem> recent(int size) {
-        return searchLogRepository.findAllByOrderBySearchedAtDesc(PageRequest.of(0, size)).stream()
+    public List<SearchLogItem> recent(String indexName, int size) {
+        return searchLogRepository.findRecent(indexName, PageRequest.of(0, size)).stream()
                 .map(l -> new SearchLogItem(l.getKeyword(), l.getResultCount(), l.getSearchedAt()))
                 .toList();
     }
 
-    public List<PopularKeyword> zeroResult(int days, int size) {
-        return searchLogRepository.findZeroResult(LocalDateTime.now().minusDays(days), PageRequest.of(0, size));
+    public List<PopularKeyword> zeroResult(String indexName, int days, int size) {
+        return searchLogRepository.findZeroResult(indexName, LocalDateTime.now().minusDays(days), PageRequest.of(0, size));
     }
 
-    public List<PopularKeyword> popular(int days, int size) {
+    public List<PopularKeyword> popular(String indexName, int days, int size) {
         LocalDateTime from = LocalDateTime.now().minusDays(days);
-        return searchLogRepository.findPopular(from, PageRequest.of(0, size));
+        return searchLogRepository.findPopular(indexName, from, PageRequest.of(0, size));
     }
 }
