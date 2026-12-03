@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>검색엔진 테스트</title>
+    <link rel="stylesheet" th:href="@{/css/search.css}">
+</head>
+<body>
+<main class="container">
+    <header class="header">
+        <h1>상품 검색 테스트</h1>
+        <div class="header-links">
+            <a th:href="@{/swagger-ui.html}" target="_blank">Swagger</a>
+            <a href="http://localhost:5601" target="_blank">Kibana</a>
+        </div>
+    </header>
+
+    <section class="search-box">
+        <div class="search-row">
+            <div class="input-wrap">
+                <input id="q" type="text" placeholder="검색어를 입력하세요 (예: 삼성 무선 이어폰)" autocomplete="off" autofocus>
+                <ul id="suggest" class="suggest" hidden></ul>
+            </div>
+            <button id="searchBtn" type="button" class="primary">검색</button>
+        </div>
+        <div class="popular">
+            <span class="label">인기 검색어</span>
+            <span id="popular" class="chips"><span class="muted">아직 검색 기록이 없습니다.</span></span>
+        </div>
+    </section>
+
+    <section class="admin">
+        <button id="reindexBtn" type="button">전체 색인 실행</button>
+        <span id="reindexMsg" class="muted"></span>
+    </section>
+
+    <section class="result">
+        <div id="summary" class="summary muted">검색어를 입력하고 검색하세요.</div>
+        <ul id="items" class="items"></ul>
+    </section>
+</main>
+<script th:src="@{/js/search.js}"></script>
+</body>
+</html>

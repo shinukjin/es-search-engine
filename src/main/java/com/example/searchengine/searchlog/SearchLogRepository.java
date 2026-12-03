@@ -1,0 +1,20 @@
+package com.example.searchengine.searchlog;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface SearchLogRepository extends JpaRepository<SearchLog, Long> {
+
+    @Query("""
+            select new com.example.searchengine.searchlog.PopularKeyword(s.keyword, count(s))
+            from SearchLog s
+            where s.searchedAt >= :from
+            group by s.keyword
+            order by count(s) desc, s.keyword asc
+            """)
+    List<PopularKeyword> findPopular(@Param("from") LocalDateTime from, Pageable pageable);
+}

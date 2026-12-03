@@ -38,9 +38,10 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 - [x] Phase 4: Nori/edge_ngram 인덱스, ProductDocument, IndexService, `POST /api/admin/index/products`
 - [x] Phase 5: `GET /api/search`
 - [x] Phase 6: `GET /api/search/autocomplete`
-- [ ] Phase 7: 검색 로그(@Async) + `GET /api/search/popular`
-- [ ] Phase 8: Swagger 어노테이션
-- [ ] Phase 9: Thymeleaf 테스트 화면
+- [x] Phase 7: 검색 로그(@Async) + `GET /api/search/popular`
+- [x] Phase 8: Swagger 어노테이션
+- [x] Phase 9: Thymeleaf 테스트 화면 (`/`, `templates/search.html`, `static/js/search.js`)
+- 모든 Phase 완료. 이후 개선은 사용자 확인 후 진행.
 
 ## 주의점
 - MSSQL 한글: `hibernate.use_nationalized_character_data: true` (NVARCHAR)
@@ -50,3 +51,5 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 - ES 이미지/Kibana/Spring Data ES 클라이언트 버전 일치 필수 (Boot 4.2.0 = 9.5.6)
 - Boot 4: 모듈형 스타터 (`spring-boot-starter-webmvc` 등). 생성된 기본 테스트 클래스는 삭제함
 - 검색 로그 저장은 `@Async` (`@EnableAsync`)
+- 컨트롤러 파라미터 검증(`@NotBlank` 등)은 클래스에 `@Validated`를 붙이지 말 것 (붙이면 400이 아니라 500 응답)
+- `.env`는 git 제외. 새 환경은 `.env.example` 복사
