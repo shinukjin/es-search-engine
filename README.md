@@ -37,4 +37,4 @@ docker compose up -d --build
 ## 참고
 - 호스트 1433 포트를 로컬 SQL Server가 쓰는 경우를 피하려고 Docker MSSQL은 14330 포트로 노출합니다.
 - 개발용 설정(ES 보안 비활성화, `ddl-auto: update`)은 운영에서 사용하지 마세요.
-- Elasticsearch 개념은 [docs/elasticsearch-basics.md](docs/elasticsearch-basics.md)를 참고하세요.
+- Elasticsearch 개념은 [docs/elasticsearch-basics.md](docs/elasticsearch-basics.md), 이 프로젝트의 동작 방식은 [docs/how-it-works.md](docs/how-it-works.md), Kibana 사용법은 [docs/kibana-guide.md](docs/kibana-guide.md)를 참고하세요.
