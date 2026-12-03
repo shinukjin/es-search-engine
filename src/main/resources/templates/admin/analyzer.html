@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('분석기 테스트')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav('analyzer')}"></nav>
+<main class="page">
+    <h1>분석기 테스트</h1>
+    <p class="desc">문장이 검색용 단어(token)로 어떻게 쪼개지는지 확인합니다. 검색이 이상할 때 가장 먼저 확인하세요.</p>
+
+    <div class="card">
+        <div class="toolbar">
+            <select id="analyzer"></select>
+            <input id="text" type="text" size="40" maxlength="300" placeholder="분석할 문장을 입력하세요">
+            <button id="runBtn" type="button" class="primary">분석</button>
+        </div>
+        <div id="analyzerDesc" class="muted"></div>
+        <div id="examples" class="toolbar" style="margin-top:10px"></div>
+    </div>
+
+    <div id="result" style="margin-top:16px"></div>
+</main>
+<script th:src="@{/js/admin/common.js}"></script>
+<script th:src="@{/js/admin/analyzer.js}"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ Kibana는 Elasticsearch(ES) 데이터를 **눈으로 보고, 쿼리를 직접 �
 
 - 주소: http://localhost:5601
 - 로그인: 없음 (개발용으로 보안을 꺼 둠)
+- 영어 화면이 불편하면 한국어 관리 화면 http://localhost:8080/admin 에서 상태, 분석기, 검색 점수, 통계를 볼 수 있습니다.
 - 전제: `docker compose up -d` 실행 후 **1~2분** 기다려야 합니다. 처음에는 "Kibana server is not ready yet"이 보일 수 있습니다.
 - 메뉴 이름은 Kibana 버전에 따라 조금 다를 수 있습니다. 아래는 이 프로젝트의 9.5.6 기준입니다.
 

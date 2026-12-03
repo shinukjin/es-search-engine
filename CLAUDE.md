@@ -12,7 +12,7 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 ## 실행
 - 인프라: `docker compose up -d`
 - 앱: `./gradlew bootRun`
-- Swagger: `/swagger-ui.html`, 테스트 화면: `/`
+- Swagger: `/swagger-ui.html`, 테스트 화면: `/`, 관리 화면: `/admin`
 
 ## 응답/토큰 규칙
 - 항상 한국어. 간결하게: 인사/서론/요약 반복/마무리 멘트 금지. 결론 먼저.
@@ -41,6 +41,7 @@ Elasticsearch 기반 검색엔진. 단계별 구축 중. 샘플 도메인: 상�
 - [x] Phase 7: 검색 로그(@Async) + `GET /api/search/popular`
 - [x] Phase 8: Swagger 어노테이션
 - [x] Phase 9: Thymeleaf 테스트 화면 (`/`, `templates/search.html`, `static/js/search.js`)
+- [x] 한국어 관리 화면 `/admin` (대시보드/분석기/검색 디버그/설정·매핑/통계/검색 로그). 컨트롤러 `admin/`, API `/api/admin/*`(읽기 전용, 인증 없음), 템플릿 `templates/admin/`, JS `static/js/admin/`, Chart.js는 `static/js/vendor/`에 로컬 포함
 - 모든 Phase 완료. 이후 개선은 사용자 확인 후 진행.
 
 ## 주의점

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - 검색엔진 관리'">검색엔진 관리</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<nav th:fragment="nav(active)" class="topnav">
+    <div class="topnav-inner">
+        <a class="brand" th:href="@{/admin}">검색엔진 관리</a>
+        <ul class="menu">
+            <li><a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">대시보드</a></li>
+            <li><a th:href="@{/admin/analyzer}" th:classappend="${active == 'analyzer'} ? 'active'">분석기 테스트</a></li>
+            <li><a th:href="@{/admin/debug}" th:classappend="${active == 'debug'} ? 'active'">검색 디버그</a></li>
+            <li><a th:href="@{/admin/mapping}" th:classappend="${active == 'mapping'} ? 'active'">설정/매핑</a></li>
+            <li><a th:href="@{/admin/stats}" th:classappend="${active == 'stats'} ? 'active'">통계</a></li>
+            <li><a th:href="@{/admin/logs}" th:classappend="${active == 'logs'} ? 'active'">검색 로그</a></li>
+        </ul>
+        <div class="ext-links">
+            <a th:href="@{/}">검색 화면</a>
+            <a th:href="@{/swagger-ui.html}" target="_blank">Swagger</a>
+            <a href="http://localhost:5601" target="_blank">Kibana</a>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

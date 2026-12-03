@@ -31,6 +31,16 @@ public class SearchLogService {
         }
     }
 
+    public List<SearchLogItem> recent(int size) {
+        return searchLogRepository.findAllByOrderBySearchedAtDesc(PageRequest.of(0, size)).stream()
+                .map(l -> new SearchLogItem(l.getKeyword(), l.getResultCount(), l.getSearchedAt()))
+                .toList();
+    }
+
+    public List<PopularKeyword> zeroResult(int days, int size) {
+        return searchLogRepository.findZeroResult(LocalDateTime.now().minusDays(days), PageRequest.of(0, size));
+    }
+
     public List<PopularKeyword> popular(int days, int size) {
         LocalDateTime from = LocalDateTime.now().minusDays(days);
         return searchLogRepository.findPopular(from, PageRequest.of(0, size));

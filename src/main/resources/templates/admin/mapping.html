@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('설정/매핑')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav('mapping')}"></nav>
+<main class="page">
+    <h1>설정 / 매핑</h1>
+    <p class="desc">products 인덱스의 필드 구성과 분석기 설정을 한글 설명과 함께 보여줍니다. (읽기 전용)</p>
+    <div id="msg"></div>
+
+    <div class="card">
+        <h2>필드 (매핑)</h2>
+        <table>
+            <thead><tr><th>필드</th><th>타입</th><th>분석기</th><th>설명</th></tr></thead>
+            <tbody id="fieldBody"></tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+        <h2>분석기 / 설정</h2>
+        <div id="analyzers"></div>
+        <div id="indexSettings" class="muted" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+        <details>
+            <summary>원본 JSON 보기</summary>
+            <pre id="raw" style="overflow:auto;font-size:12px"></pre>
+        </details>
+    </div>
+</main>
+<script th:src="@{/js/admin/common.js}"></script>
+<script th:src="@{/js/admin/mapping.js}"></script>
+</body>
+</html>

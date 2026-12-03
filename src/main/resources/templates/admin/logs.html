@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('검색 로그')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav('logs')}"></nav>
+<main class="page">
+    <h1>검색 로그</h1>
+    <p class="desc">사용자가 검색한 기록(MSSQL 저장)을 확인합니다.</p>
+    <div id="msg"></div>
+    <div class="card">
+        <div class="toolbar">
+            <button type="button" class="tab primary" data-tab="recent">최근 검색</button>
+            <button type="button" class="tab" data-tab="zero">결과 없는 검색어</button>
+            <button type="button" class="tab" data-tab="popular">기간별 인기</button>
+            <select id="days">
+                <option value="1">최근 1일</option>
+                <option value="7" selected>최근 7일</option>
+                <option value="30">최근 30일</option>
+                <option value="90">최근 90일</option>
+            </select>
+            <button type="button" id="refresh">새로고침</button>
+        </div>
+        <p id="hint" class="muted"></p>
+        <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</main>
+<script th:src="@{/js/admin/common.js}"></script>
+<script th:src="@{/js/admin/logs.js}"></script>
+</body>
+</html>

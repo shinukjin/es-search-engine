@@ -21,6 +21,7 @@ docker compose up -d --build
 | 대상 | URL |
 |---|---|
 | 테스트 화면 | http://localhost:8080/ |
+| 한국어 관리 화면 | http://localhost:8080/admin (대시보드, 분석기 테스트, 검색 디버그, 설정/매핑, 통계, 검색 로그) |
 | Swagger | http://localhost:8080/swagger-ui.html |
 | Kibana | http://localhost:5601 |
 | Elasticsearch | http://localhost:9200 |

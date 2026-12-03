@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('검색 디버그')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav('debug')}"></nav>
+<main class="page">
+    <h1>검색 디버그</h1>
+    <p class="desc">검색 결과가 왜 이 순서로 나왔는지 필드별 점수로 확인합니다. 실제 검색 API와 같은 쿼리를 사용합니다.</p>
+
+    <div class="card">
+        <div class="toolbar">
+            <input id="q" type="text" size="36" maxlength="100" placeholder="검색어 (예: 무선 이어폰)">
+            <select id="size">
+                <option value="3">상위 3건</option>
+                <option value="5" selected>상위 5건</option>
+                <option value="10">상위 10건</option>
+                <option value="20">상위 20건</option>
+            </select>
+            <button id="runBtn" type="button" class="primary">분석</button>
+        </div>
+        <div id="fieldsInfo" class="muted"></div>
+    </div>
+
+    <div id="result" style="margin-top:16px"></div>
+</main>
+<script th:src="@{/js/admin/common.js}"></script>
+<script th:src="@{/js/admin/debug.js}"></script>
+</body>
+</html>
