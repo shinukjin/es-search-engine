@@ -1,5 +1,8 @@
 package com.example.searchengine.admin;
 
+import com.example.searchengine.config.IndexConfigView;
+import com.example.searchengine.config.SearchConfigService;
+import com.example.searchengine.config.SearchProfile;
 import com.example.searchengine.searchlog.PopularKeyword;
 import com.example.searchengine.searchlog.SearchLogItem;
 import com.example.searchengine.searchlog.SearchLogService;
@@ -13,6 +16,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,6 +31,7 @@ public class AdminApiController {
 
     private final AdminEsService adminEsService;
     private final SearchLogService searchLogService;
+    private final SearchConfigService searchConfigService;
 
     @Operation(summary = "대시보드 현황", description = "ES 클러스터/인덱스 상태와 MSSQL-ES 건수 비교를 반환합니다.")
     @GetMapping("/dashboard")
@@ -43,6 +49,34 @@ public class AdminApiController {
     @GetMapping("/mapping")
     public MappingResult mapping() {
         return adminEsService.mapping();
+    }
+
+    @Operation(summary = "검색 프로파일 조회", description = "필드 중요도·연산자·fuzziness 등 (즉시 반영되는 값).")
+    @GetMapping("/config/search")
+    public SearchProfile getSearchConfig() {
+        return searchConfigService.getSearchProfile();
+    }
+
+    @Operation(summary = "검색 프로파일 저장", description = "저장 즉시 검색/디버그에 반영됩니다. 재색인 불필요.")
+    @PutMapping("/config/search")
+    public SearchProfile saveSearchConfig(@RequestBody SearchProfile profile) {
+        return searchConfigService.saveSearchProfile(profile);
+    }
+
+    @Operation(summary = "색인 프로파일 조회", description = "settings/mappings JSON과 nori·ngram·샤드 요약.")
+    @GetMapping("/config/index")
+    public IndexConfigView getIndexConfig() {
+        return searchConfigService.getIndexConfig();
+    }
+
+    @Operation(summary = "색인 프로파일 저장",
+            description = "applyForm=true면 폼 값(nori/ngram/샤드)을 settings에 합친 뒤 저장. 반영하려면 전체 재색인 필요.")
+    @PutMapping("/config/index")
+    public IndexConfigView saveIndexConfig(
+            @RequestBody IndexConfigView view,
+            @Parameter(description = "true: 폼 옵션을 settings에 merge / false: JSON 그대로")
+            @RequestParam(defaultValue = "true") boolean applyForm) {
+        return searchConfigService.saveIndexConfig(view, applyForm);
     }
 
     @Operation(summary = "상품 통계", description = "카테고리/브랜드별 상품 수와 가격대 분포를 ES 집계로 반환합니다.")
@@ -70,6 +104,13 @@ public class AdminApiController {
     public List<PopularKeyword> popularLogs(
             @Parameter(description = "기간(일, 1~90)", example = "7") @RequestParam(defaultValue = "7") @Min(1) @Max(90) int days) {
         return searchLogService.popular(days, 20);
+    }
+
+    @Operation(summary = "검색 로그 ES 분석", description = "search_logs 인덱스의 일별 검색량, 인기 검색어, 0건 비율을 반환합니다.")
+    @GetMapping("/logs/analysis")
+    public SearchLogAnalysisResult logAnalysis(
+            @Parameter(description = "기간(일, 1~90)", example = "7") @RequestParam(defaultValue = "7") @Min(1) @Max(90) int days) {
+        return adminEsService.searchLogAnalysis(days);
     }
 
     @Operation(summary = "검색 디버그",

@@ -1,0 +1,8 @@
+{
+  "properties": {
+    "keyword": { "type": "keyword" },
+    "resultCount": { "type": "long" },
+    "searchedAt": { "type": "date" },
+    "zeroResult": { "type": "boolean" }
+  }
+}

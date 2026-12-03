@@ -1,5 +1,6 @@
 (function () {
     const A = window.Admin;
+    const $msg = document.getElementById('msg');
 
     const TYPE_KO = {
         text: 'text (분석되는 문장 검색용)',
@@ -11,21 +12,21 @@
         boolean: 'boolean'
     };
     const FIELD_KO = {
-        'name': '상품명. 한글 형태소 분석 후 검색 (가중치 x3)',
-        'name.autocomplete': '상품명 자동완성용. 글자를 앞에서부터 잘라(edge n-gram) 저장',
-        'description': '상품 설명. 한글 형태소 분석 후 검색',
-        'brand': '브랜드. 형태소 분석 검색 (가중치 x2)',
-        'brand.keyword': '브랜드 원문 그대로. 통계(집계)용',
-        'category': '카테고리. 분석 없이 통째로 저장, 필터/통계용',
-        'id': '문서 ID (MSSQL 상품 ID와 동일)',
-        '_class': 'Spring Data가 자동 추가하는 내부 필드 (검색과 무관)',
-        '_class.keyword': 'Spring Data 내부 필드의 keyword 하위 필드 (검색과 무관)',
-        'price': '가격(원). 범위 조회/통계용'
+        'name': '상품명',
+        'name.autocomplete': '상품명 자동완성',
+        'description': '상품 설명',
+        'brand': '브랜드',
+        'brand.keyword': '브랜드 keyword',
+        'category': '카테고리',
+        'id': '문서 ID',
+        '_class': 'Spring Data 내부 필드',
+        '_class.keyword': 'Spring Data 내부 keyword',
+        'price': '가격'
     };
     const ANALYZER_KO = {
-        'korean': '한국어 분석기: 형태소로 나누고(nori_tokenizer, mixed), 한자/읽기 변환 후 소문자화',
-        'autocomplete_index': '자동완성 색인용: 공백 단위로 나눈 뒤 1~20글자 접두어를 생성',
-        'autocomplete_search': '자동완성 검색용: 공백 단위로 나누고 소문자화만 수행'
+        'korean': '한국어 분석기 (nori)',
+        'autocomplete_index': '자동완성 색인',
+        'autocomplete_search': '자동완성 검색'
     };
 
     function flatten(props, prefix, out) {
@@ -41,45 +42,152 @@
 
     function cell(text) { return A.el('td', null, text); }
 
+    function putJson(url, body) {
+        return A.getJson(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+    }
+
+    function fillSearch(p) {
+        document.getElementById('bName').value = p.boosts.name;
+        document.getElementById('bBrand').value = p.boosts.brand;
+        document.getElementById('bDesc').value = p.boosts.description;
+        document.getElementById('bCat').value = p.boosts.category;
+        document.getElementById('operator').value = p.operator;
+        document.getElementById('mmType').value = p.multiMatchType;
+        document.getElementById('msm').value = p.minimumShouldMatch || '';
+        document.getElementById('fuzz').value = p.fuzziness;
+        document.getElementById('defSize').value = p.defaultSize;
+    }
+
+    function readSearch() {
+        return {
+            boosts: {
+                name: Number(document.getElementById('bName').value),
+                brand: Number(document.getElementById('bBrand').value),
+                description: Number(document.getElementById('bDesc').value),
+                category: Number(document.getElementById('bCat').value)
+            },
+            operator: document.getElementById('operator').value,
+            multiMatchType: document.getElementById('mmType').value,
+            minimumShouldMatch: document.getElementById('msm').value,
+            fuzziness: document.getElementById('fuzz').value,
+            defaultSize: Number(document.getElementById('defSize').value)
+        };
+    }
+
+    function fillIndex(c) {
+        document.getElementById('noriMode').value = c.noriDecompoundMode;
+        document.getElementById('minGram').value = c.minGram;
+        document.getElementById('maxGram').value = c.maxGram;
+        document.getElementById('shards').value = c.shards;
+        document.getElementById('replicas').value = c.replicas;
+        document.getElementById('settingsJson').value = c.settingsJson;
+        document.getElementById('mappingsJson').value = c.mappingsJson;
+    }
+
+    function readIndex() {
+        return {
+            settingsJson: document.getElementById('settingsJson').value,
+            mappingsJson: document.getElementById('mappingsJson').value,
+            noriDecompoundMode: document.getElementById('noriMode').value,
+            minGram: Number(document.getElementById('minGram').value),
+            maxGram: Number(document.getElementById('maxGram').value),
+            shards: Number(document.getElementById('shards').value),
+            replicas: Number(document.getElementById('replicas').value)
+        };
+    }
+
+    async function loadLiveMapping() {
+        const r = await A.getJson('/api/admin/mapping');
+        const m = JSON.parse(r.mappingJson);
+        const s = JSON.parse(r.settingsJson);
+        const mappings = (m[r.index] || {}).mappings || {};
+        const settings = ((s[r.index] || {}).settings || {}).index || {};
+
+        const body = document.getElementById('fieldBody');
+        body.replaceChildren();
+        flatten(mappings.properties, '', []).forEach(function (f) {
+            const tr = A.el('tr');
+            tr.appendChild(cell(f.name));
+            tr.appendChild(cell(TYPE_KO[f.type] || f.type));
+            tr.appendChild(cell(f.analyzer ? f.analyzer + (f.searchAnalyzer ? ' / 검색시: ' + f.searchAnalyzer : '') : '-'));
+            tr.appendChild(cell(FIELD_KO[f.name] || ''));
+            body.appendChild(tr);
+        });
+
+        const box = document.getElementById('analyzers');
+        box.replaceChildren();
+        const an = (settings.analysis || {}).analyzer || {};
+        Object.keys(an).forEach(function (name) {
+            const a = an[name];
+            const div = A.el('div');
+            div.style.margin = '8px 0';
+            div.appendChild(A.el('strong', null, name));
+            div.appendChild(A.el('div', 'sub', ANALYZER_KO[name] || ''));
+            div.appendChild(A.el('div', 'muted',
+                '토크나이저: ' + a.tokenizer + ' / 필터: ' + (a.filter || []).join(', ')));
+            box.appendChild(div);
+        });
+        document.getElementById('indexSettings').textContent =
+            '샤드 ' + settings.number_of_shards + '개, 복제본 ' + settings.number_of_replicas + '개';
+        document.getElementById('raw').textContent =
+            JSON.stringify(mappings, null, 2) + '\n\n' + JSON.stringify(settings, null, 2);
+    }
+
     async function load() {
-        const msg = document.getElementById('msg');
+        $msg.replaceChildren();
         try {
-            const r = await A.getJson('/api/admin/mapping');
-            const m = JSON.parse(r.mappingJson);
-            const s = JSON.parse(r.settingsJson);
-            const mappings = (m[r.index] || {}).mappings || {};
-            const settings = ((s[r.index] || {}).settings || {}).index || {};
-
-            const body = document.getElementById('fieldBody');
-            flatten(mappings.properties, '', []).forEach(function (f) {
-                const tr = A.el('tr');
-                tr.appendChild(cell(f.name));
-                tr.appendChild(cell(TYPE_KO[f.type] || f.type));
-                tr.appendChild(cell(f.analyzer ? f.analyzer + (f.searchAnalyzer ? ' / 검색시: ' + f.searchAnalyzer : '') : '-'));
-                tr.appendChild(cell(FIELD_KO[f.name] || ''));
-                body.appendChild(tr);
-            });
-
-            const an = (settings.analysis || {}).analyzer || {};
-            const box = document.getElementById('analyzers');
-            Object.keys(an).forEach(function (name) {
-                const a = an[name];
-                const div = A.el('div');
-                div.style.margin = '8px 0';
-                div.appendChild(A.el('strong', null, name));
-                div.appendChild(A.el('div', 'sub', ANALYZER_KO[name] || ''));
-                div.appendChild(A.el('div', 'muted',
-                    '토크나이저: ' + a.tokenizer + ' / 필터: ' + (a.filter || []).join(', ')));
-                box.appendChild(div);
-            });
-
-            document.getElementById('indexSettings').textContent =
-                '샤드 ' + settings.number_of_shards + '개, 복제본 ' + settings.number_of_replicas + '개';
-            document.getElementById('raw').textContent =
-                JSON.stringify(mappings, null, 2) + '\n\n' + JSON.stringify(settings, null, 2);
+            fillSearch(await A.getJson('/api/admin/config/search'));
+            fillIndex(await A.getJson('/api/admin/config/index'));
+            await loadLiveMapping();
         } catch (e) {
-            A.showError(msg, '조회 실패: ' + e.message);
+            A.showError($msg, '조회 실패: ' + e.message);
         }
     }
+
+    document.getElementById('saveSearch').addEventListener('click', async function () {
+        $msg.replaceChildren();
+        try {
+            fillSearch(await putJson('/api/admin/config/search', readSearch()));
+            $msg.appendChild(A.el('p', 'muted', '검색 프로파일을 저장했습니다. 바로 검색에 반영됩니다.'));
+        } catch (e) {
+            A.showError($msg, '저장 실패: ' + e.message);
+        }
+    });
+
+    async function saveIndex(applyForm) {
+        $msg.replaceChildren();
+        try {
+            fillIndex(await putJson('/api/admin/config/index?applyForm=' + applyForm, readIndex()));
+            $msg.appendChild(A.el('p', 'muted',
+                '색인 프로파일을 저장했습니다. ES에 반영하려면 전체 재색인을 실행하세요.'));
+        } catch (e) {
+            A.showError($msg, '저장 실패: ' + e.message);
+        }
+    }
+
+    document.getElementById('saveIndexForm').addEventListener('click', function () { saveIndex(true); });
+    document.getElementById('saveIndexJson').addEventListener('click', function () { saveIndex(false); });
+
+    document.getElementById('reindexBtn').addEventListener('click', async function () {
+        if (!window.confirm('products 인덱스를 삭제 후 저장된 색인 설정으로 다시 만듭니다. 계속할까요?')) return;
+        $msg.replaceChildren();
+        const btn = document.getElementById('reindexBtn');
+        btn.disabled = true;
+        try {
+            const r = await A.getJson('/api/admin/index/products', { method: 'POST' });
+            $msg.appendChild(A.el('p', 'muted',
+                '재색인 완료: ' + A.fmtNumber(r.indexed) + '건, ' + A.fmtNumber(r.tookMs) + 'ms'));
+            await loadLiveMapping();
+        } catch (e) {
+            A.showError($msg, '재색인 실패: ' + e.message);
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
     load();
 })();

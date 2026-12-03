@@ -48,16 +48,20 @@
             A.el('span', null, ' ' + d.syncMessage)
         );
 
+        const docSub = (d.indexExists ? '인덱스 있음' : '인덱스 없음')
+            + (d.primaryShards != null ? ' · 주 샤드 ' + d.primaryShards + '개' : '')
+            + (d.storeBytes != null ? ' · ' + A.fmtBytes(d.storeBytes) : '');
         $cards.replaceChildren(
-            card('클러스터 상태', badge(d.clusterStatusLabel || '-', statusClass(d.clusterStatus)),
-                d.esVersion ? 'Elasticsearch ' + d.esVersion : null),
-            card('products 인덱스', big(d.indexExists ? '있음' : '없음'),
-                d.primaryShards != null ? '주 샤드 ' + d.primaryShards + '개' : null),
-            card('ES 문서 수', big(d.esDocCount != null ? A.fmtNumber(d.esDocCount) + '건' : '-'), '검색 대상 건수'),
-            card('MSSQL 상품 수', big(A.fmtNumber(d.dbCount) + '건'), '원본 데이터 건수'),
-            card('인덱스 용량', big(A.fmtBytes(d.storeBytes)), '주 샤드 기준'),
-            card('한국어 분석기(Nori)', badge(d.noriInstalled ? '설치됨' : '미설치', d.noriInstalled ? 'ok' : 'bad'),
-                'analysis-nori 플러그인')
+            card('검색 대상 상품 (ES)', big(d.esDocCount != null ? A.fmtNumber(d.esDocCount) + '건' : '-'), docSub),
+            card('원본 상품 (MSSQL)', big(A.fmtNumber(d.dbCount) + '건'), '색인의 기준 데이터'),
+            card('검색 로그 (ES)', big(d.searchLogsCount != null ? A.fmtNumber(d.searchLogsCount) + '건' : '-'),
+                d.searchLogsExists ? '검색 로그 분석용' : '인덱스 없음'),
+            (function () {
+                const wrap = A.el('div');
+                wrap.append(badge('클러스터 ' + (d.clusterStatusLabel || '-'), statusClass(d.clusterStatus)), document.createTextNode(' '),
+                    badge('Nori ' + (d.noriInstalled ? '설치됨' : '미설치'), d.noriInstalled ? 'ok' : 'bad'));
+                return card('검색엔진 상태', wrap, d.esVersion ? 'Elasticsearch ' + d.esVersion : null);
+            })()
         );
     }
 

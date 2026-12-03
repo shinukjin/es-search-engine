@@ -3,9 +3,13 @@ package com.example.searchengine.admin;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.explain.Explanation;
 import co.elastic.clients.elasticsearch.core.explain.ExplanationDetail;
+import co.elastic.clients.elasticsearch._types.aggregations.CalendarInterval;
 import com.example.searchengine.product.ProductRepository;
 import com.example.searchengine.search.ProductDocument;
 import com.example.searchengine.search.SearchService;
+import com.example.searchengine.searchlog.SearchLogDocument;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +28,11 @@ import org.springframework.stereotype.Service;
 public class AdminEsService {
 
     private static final String INDEX = ProductDocument.INDEX_NAME;
+    private static final String LOG_INDEX = SearchLogDocument.INDEX_NAME;
 
     private final ElasticsearchClient client;
     private final ProductRepository productRepository;
+    private final SearchService searchService;
 
     public DashboardResponse dashboard() {
         long dbCount = productRepository.count();
@@ -36,6 +42,7 @@ public class AdminEsService {
             boolean noriInstalled = client.cat().plugins().plugins().stream()
                     .anyMatch(p -> "analysis-nori".equals(p.component()));
             boolean indexExists = client.indices().exists(e -> e.index(INDEX)).value();
+            boolean searchLogsExists = client.indices().exists(e -> e.index(LOG_INDEX)).value();
 
             Long docCount = null;
             Long storeBytes = null;
@@ -45,6 +52,10 @@ public class AdminEsService {
                 docCount = primaries.docs() != null ? primaries.docs().count() : null;
                 storeBytes = primaries.store() != null ? primaries.store().sizeInBytes() : null;
                 primaryShards = client.cluster().health(h -> h.index(INDEX)).activePrimaryShards();
+            }
+            Long searchLogsCount = null;
+            if (searchLogsExists) {
+                searchLogsCount = client.count(c -> c.index(LOG_INDEX)).count();
             }
 
             String syncStatus;
@@ -62,11 +73,13 @@ public class AdminEsService {
             }
 
             return new DashboardResponse(true, version, clusterStatus, statusLabel(clusterStatus), indexExists,
-                    docCount, storeBytes, primaryShards, noriInstalled, dbCount, syncStatus, syncMessage);
+                    docCount, storeBytes, primaryShards, noriInstalled, dbCount, syncStatus, syncMessage,
+                    searchLogsExists, searchLogsCount);
         } catch (Exception e) {
             log.warn("대시보드 ES 조회 실패: {}", e.getMessage());
             return new DashboardResponse(false, null, null, "연결 불가", false,
-                    null, null, null, false, dbCount, "UNKNOWN", "Elasticsearch에 연결할 수 없습니다.");
+                    null, null, null, false, dbCount, "UNKNOWN", "Elasticsearch에 연결할 수 없습니다.",
+                    false, null);
         }
     }
 
@@ -128,6 +141,42 @@ public class AdminEsService {
         }
     }
 
+    /** search_logs 일별 검색량·인기 검색어·0건 비율. */
+    public SearchLogAnalysisResult searchLogAnalysis(int days) {
+        try {
+            if (!client.indices().exists(e -> e.index(LOG_INDEX)).value()) {
+                throw new AdminException(HttpStatus.CONFLICT, "search_logs 인덱스가 없습니다. 앱을 재시작해 시드를 채워 주세요.");
+            }
+            Instant from = Instant.now().minus(days, ChronoUnit.DAYS);
+            var r = client.search(s -> s.index(LOG_INDEX).size(0).trackTotalHits(t -> t.enabled(true))
+                    .query(q -> q.range(rq -> rq.date(d -> d.field("searchedAt").gte(from.toString()))))
+                    .aggregations("daily", a -> a.dateHistogram(h -> h.field("searchedAt")
+                            .calendarInterval(CalendarInterval.Day).format("yyyy-MM-dd").minDocCount(0)))
+                    .aggregations("top", a -> a.terms(t -> t.field("keyword").size(20)))
+                    .aggregations("zero", a -> a.filter(f -> f.term(t -> t.field("zeroResult").value(true)))),
+                    Void.class);
+
+            long total = r.hits().total() == null ? 0 : r.hits().total().value();
+            long zeroCount = r.aggregations().get("zero").filter().docCount();
+            double zeroRate = total == 0 ? 0 : (double) zeroCount / total;
+            List<SearchLogAnalysisResult.Bucket> daily = r.aggregations().get("daily").dateHistogram()
+                    .buckets().array().stream()
+                    .map(b -> new SearchLogAnalysisResult.Bucket(
+                            b.keyAsString() != null ? b.keyAsString() : String.valueOf(b.key()), b.docCount()))
+                    .toList();
+            List<SearchLogAnalysisResult.Bucket> top = r.aggregations().get("top").sterms().buckets().array()
+                    .stream()
+                    .map(b -> new SearchLogAnalysisResult.Bucket(b.key().stringValue(), b.docCount()))
+                    .toList();
+            return new SearchLogAnalysisResult(days, total, zeroCount, zeroRate, daily, top);
+        } catch (AdminException e) {
+            throw e;
+        } catch (Exception e) {
+            log.warn("검색 로그 분석 실패: {}", e.getMessage());
+            throw new AdminException(HttpStatus.BAD_GATEWAY, "search_logs 분석 조회에 실패했습니다.");
+        }
+    }
+
     /** 카테고리/브랜드 terms 집계와 가격 histogram 집계. */
     public StatsResult stats() {
         try {
@@ -164,7 +213,7 @@ public class AdminEsService {
             }
             var response = client.search(s -> s
                     .index(INDEX)
-                    .query(SearchService.productQuery(keyword))
+                    .query(searchService.productQuery(keyword))
                     .size(size)
                     .explain(true)
                     .trackTotalHits(t -> t.enabled(true)), ProductDocument.class);
@@ -182,7 +231,7 @@ public class AdminEsService {
             }).toList();
 
             long total = response.hits().total() == null ? hits.size() : response.hits().total().value();
-            return new DebugResult(keyword, total, SearchService.SEARCH_FIELDS, hits);
+            return new DebugResult(keyword, total, searchService.searchFields(), hits);
         } catch (AdminException e) {
             throw e;
         } catch (Exception e) {
@@ -193,7 +242,7 @@ public class AdminEsService {
 
     private Map<String, Double> fieldBoosts() {
         Map<String, Double> boosts = new LinkedHashMap<>();
-        for (String f : SearchService.SEARCH_FIELDS) {
+        for (String f : searchService.searchFields()) {
             int idx = f.indexOf('^');
             boosts.put(idx < 0 ? f : f.substring(0, idx), idx < 0 ? 1.0 : Double.parseDouble(f.substring(idx + 1)));
         }

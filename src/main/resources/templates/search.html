@@ -3,42 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>검색엔진 테스트</title>
+    <title>상품 검색</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" th:href="@{/css/search.css}">
 </head>
 <body>
-<main class="container">
-    <header class="header">
-        <h1>상품 검색 테스트</h1>
-        <div class="header-links">
-            <a th:href="@{/admin}">관리</a>
-            <a th:href="@{/swagger-ui.html}" target="_blank">Swagger</a>
-            <a href="http://localhost:5601" target="_blank">Kibana</a>
-        </div>
-    </header>
+<header class="bar">
+    <div class="bar-inner">
+        <a class="brand" th:href="@{/}">상품 검색</a>
+        <form id="form" class="finder" role="search" autocomplete="off">
+            <label class="sr-only" for="q">상품 검색어</label>
+            <input id="q" name="q" type="text" maxlength="100" placeholder="상품명, 브랜드, 카테고리로 검색"
+                   role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" autofocus>
+            <kbd class="hint" aria-hidden="true">/</kbd>
+            <button id="clearBtn" type="button" class="clear" aria-label="검색어 지우기" hidden>×</button>
+            <button id="searchBtn" type="submit" class="go">검색</button>
+            <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+        </form>
+        <nav class="links">
+            <a th:href="@{/admin}">관리 콘솔</a>
+            <a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">API 문서</a>
+        </nav>
+    </div>
+</header>
 
-    <section class="search-box">
-        <div class="search-row">
-            <div class="input-wrap">
-                <input id="q" type="text" placeholder="검색어를 입력하세요 (예: 삼성 무선 이어폰)" autocomplete="off" autofocus>
-                <ul id="suggest" class="suggest" hidden></ul>
+<main class="wrap">
+    <section id="home" class="home">
+        <div class="col">
+            <h2>실시간 인기 검색어</h2>
+            <ol id="popular" class="rank"><li class="muted">불러오는 중…</li></ol>
+        </div>
+        <div class="col">
+            <div class="col-head">
+                <h2>최근 검색어</h2>
+                <button id="clearRecent" type="button" class="text" hidden>모두 지우기</button>
             </div>
-            <button id="searchBtn" type="button" class="primary">검색</button>
-        </div>
-        <div class="popular">
-            <span class="label">인기 검색어</span>
-            <span id="popular" class="chips"><span class="muted">아직 검색 기록이 없습니다.</span></span>
+            <ul id="recent" class="recent"><li class="muted">검색하면 여기에 기록됩니다.</li></ul>
         </div>
     </section>
 
-    <section class="admin">
-        <button id="reindexBtn" type="button">전체 색인 실행</button>
-        <span id="reindexMsg" class="muted"></span>
-    </section>
-
-    <section class="result">
-        <div id="summary" class="summary muted">검색어를 입력하고 검색하세요.</div>
+    <section id="results" class="results" hidden aria-live="polite">
+        <div class="result-head">
+            <p id="summary" class="summary"></p>
+            <div class="view" role="group" aria-label="보기 방식">
+                <button type="button" id="viewGrid" aria-pressed="true">격자</button>
+                <button type="button" id="viewList" aria-pressed="false">목록</button>
+            </div>
+        </div>
         <ul id="items" class="items"></ul>
+        <div id="state" class="state" hidden></div>
     </section>
 </main>
 <script th:src="@{/js/search.js}"></script>

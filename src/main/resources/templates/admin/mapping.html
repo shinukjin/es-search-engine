@@ -5,25 +5,81 @@
 <nav th:replace="~{admin/layout :: nav('mapping')}"></nav>
 <main class="page">
     <h1>설정 / 매핑</h1>
-    <p class="desc">products 인덱스의 필드 구성과 분석기 설정을 한글 설명과 함께 보여줍니다. (읽기 전용)</p>
+    <p class="desc">검색 프로파일은 저장 즉시 반영됩니다. 색인 프로파일(분석기·매핑)은 저장 후 전체 재색인이 필요합니다.</p>
     <div id="msg"></div>
 
     <div class="card">
-        <h2>필드 (매핑)</h2>
+        <h2>검색 프로파일 (즉시 반영)</h2>
+        <p class="muted">필드 중요도 0이면 해당 필드는 검색에서 제외됩니다.</p>
+        <div class="grid cols-2" style="margin-top:8px">
+            <label>name 가중치 <input id="bName" type="number" min="0" max="20" step="0.5"></label>
+            <label>brand 가중치 <input id="bBrand" type="number" min="0" max="20" step="0.5"></label>
+            <label>description 가중치 <input id="bDesc" type="number" min="0" max="20" step="0.5"></label>
+            <label>category 가중치 <input id="bCat" type="number" min="0" max="20" step="0.5"></label>
+            <label>연산자
+                <select id="operator"><option value="or">OR</option><option value="and">AND</option></select>
+            </label>
+            <label>multi_match 타입
+                <select id="mmType">
+                    <option value="best_fields">best_fields</option>
+                    <option value="most_fields">most_fields</option>
+                    <option value="cross_fields">cross_fields</option>
+                </select>
+            </label>
+            <label>minimum_should_match <input id="msm" type="text" placeholder="예: 2 또는 75%"></label>
+            <label>fuzziness
+                <select id="fuzz">
+                    <option value="off">off</option>
+                    <option value="AUTO">AUTO</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                </select>
+            </label>
+            <label>기본 size <input id="defSize" type="number" min="1" max="50"></label>
+        </div>
+        <div class="toolbar" style="margin-top:12px">
+            <button type="button" id="saveSearch" class="primary">검색 프로파일 저장</button>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+        <h2>색인 프로파일 (재색인 필요)</h2>
+        <p class="muted">폼 값을 적용해 저장하거나, JSON만 고친 뒤 JSON 우선으로 저장할 수 있습니다. 매핑을 바꾸면 앱 ProductDocument와 어긋날 수 있습니다.</p>
+        <div class="grid cols-2" style="margin-top:8px">
+            <label>nori decompound_mode
+                <select id="noriMode">
+                    <option value="none">none</option>
+                    <option value="discard">discard</option>
+                    <option value="mixed">mixed</option>
+                </select>
+            </label>
+            <label>샤드 수 <input id="shards" type="number" min="1" max="10"></label>
+            <label>edge_ngram min <input id="minGram" type="number" min="1" max="50"></label>
+            <label>edge_ngram max <input id="maxGram" type="number" min="1" max="50"></label>
+            <label>복제본 수 <input id="replicas" type="number" min="0" max="2"></label>
+        </div>
+        <label style="display:block;margin-top:12px">settings JSON
+            <textarea id="settingsJson" rows="12" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+        </label>
+        <label style="display:block;margin-top:8px">mappings JSON
+            <textarea id="mappingsJson" rows="12" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+        </label>
+        <div class="toolbar" style="margin-top:12px">
+            <button type="button" id="saveIndexForm" class="primary">폼 적용 후 저장</button>
+            <button type="button" id="saveIndexJson">JSON 그대로 저장</button>
+            <button type="button" id="reindexBtn">이 설정으로 전체 재색인</button>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+        <h2>현재 ES에 적용된 매핑 (읽기 전용)</h2>
         <table>
             <thead><tr><th>필드</th><th>타입</th><th>분석기</th><th>설명</th></tr></thead>
             <tbody id="fieldBody"></tbody>
         </table>
-    </div>
-
-    <div class="card" style="margin-top:16px">
-        <h2>분석기 / 설정</h2>
-        <div id="analyzers"></div>
+        <div id="analyzers" style="margin-top:12px"></div>
         <div id="indexSettings" class="muted" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card" style="margin-top:16px">
-        <details>
+        <details style="margin-top:8px">
             <summary>원본 JSON 보기</summary>
             <pre id="raw" style="overflow:auto;font-size:12px"></pre>
         </details>

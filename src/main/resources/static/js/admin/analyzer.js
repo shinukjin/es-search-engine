@@ -89,6 +89,7 @@
             });
             showDesc();
             $text.value = analyzers.length ? analyzers[0].example : '';
+            if (analyzers.length) $run.click();
         } catch (e) {
             A.showError($result, '분석기 목록을 불러오지 못했습니다: ' + e.message);
         }

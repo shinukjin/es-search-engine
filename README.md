@@ -33,9 +33,13 @@ docker compose up -d --build
 | POST | `/api/admin/index/products` | 상품 전체 색인 (인덱스 삭제 후 재생성) |
 | GET | `/api/search?q=&size=20` | 상품 검색 |
 | GET | `/api/search/autocomplete?q=&size=10` | 자동완성 |
-| GET | `/api/search/popular?days=7&size=10` | 인기 검색어 |
+| GET | `/api/search/popular?days=7&size=10` | 인기 검색어 (MSSQL) |
+| GET | `/api/admin/logs/analysis?days=7` | 검색 로그 ES 분석 (`search_logs`) |
+| GET/PUT | `/api/admin/config/search` | 검색 프로파일 (중요도·AND/OR·fuzziness 등, 즉시 반영) |
+| GET/PUT | `/api/admin/config/index` | 색인 프로파일 (settings/mappings, 재색인 필요) |
 
 ## 참고
+- ES 인덱스: `products`(상품 검색), `search_logs`(검색 로그 분석, 앱 기동 시 최대 10만 건 시드)
 - 호스트 1433 포트를 로컬 SQL Server가 쓰는 경우를 피하려고 Docker MSSQL은 14330 포트로 노출합니다.
 - 개발용 설정(ES 보안 비활성화, `ddl-auto: update`)은 운영에서 사용하지 마세요.
 - Elasticsearch 개념은 [docs/elasticsearch-basics.md](docs/elasticsearch-basics.md), 이 프로젝트의 동작 방식은 [docs/how-it-works.md](docs/how-it-works.md), Kibana 사용법은 [docs/kibana-guide.md](docs/kibana-guide.md)를 참고하세요.

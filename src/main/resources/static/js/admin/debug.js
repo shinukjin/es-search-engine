@@ -55,9 +55,9 @@
             const name = A.el('div', null, f.field + ' (x' + f.boost + ')');
             name.style.width = '150px';
             const barWrap = A.el('div');
-            barWrap.style.cssText = 'flex:1;background:#eef0f3;border-radius:4px;height:14px;overflow:hidden';
+            barWrap.style.cssText = 'flex:1;background:#e3e9e6;border-radius:4px;height:14px;overflow:hidden';
             const bar = A.el('div');
-            bar.style.cssText = 'height:100%;background:' + (f.winner ? '#3b6fd4' : '#9db8ec') + ';width:' + (f.score / max * 100) + '%';
+            bar.style.cssText = 'height:100%;background:' + (f.winner ? '#ff5a1f' : '#ffc3a8') + ';width:' + (f.score / max * 100) + '%';
             barWrap.appendChild(bar);
             const val = A.el('div', null, f.score.toFixed(2) + (f.winner ? '  (최종)' : ''));
             val.style.width = '110px';
@@ -128,4 +128,5 @@
     $run.addEventListener('click', run);
     $q.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
     $q.value = '무선 이어폰';
+    run();
 })();

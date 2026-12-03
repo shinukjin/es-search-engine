@@ -2,6 +2,9 @@ package com.example.searchengine.search;
 
 import co.elastic.clients.elasticsearch._types.query_dsl.Operator;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch._types.query_dsl.TextQueryType;
+import com.example.searchengine.config.SearchConfigService;
+import com.example.searchengine.config.SearchProfile;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
@@ -15,13 +18,37 @@ import org.springframework.stereotype.Service;
 public class SearchService {
 
     private final ElasticsearchOperations elasticsearchOperations;
+    private final SearchConfigService searchConfigService;
 
-    /** 검색 필드와 가중치. 검색 디버그 화면도 같은 값을 쓴다. */
-    public static final List<String> SEARCH_FIELDS = List.of("name^3", "brand^2", "description", "category");
+    /** 현재 검색 프로파일의 필드^가중치 목록 (디버그 화면 표시용). */
+    public List<String> searchFields() {
+        return searchConfigService.searchFields();
+    }
 
-    /** 상품 검색 쿼리. 검색 API와 관리 화면의 검색 디버그가 같은 쿼리를 쓰도록 분리했다. */
-    public static Query productQuery(String keyword) {
-        return Query.of(q -> q.multiMatch(m -> m.query(keyword).fields(SEARCH_FIELDS)));
+    public SearchProfile currentProfile() {
+        return searchConfigService.getSearchProfile();
+    }
+
+    /** 검색 프로파일 기반 상품 쿼리. 검색 API와 디버그가 동일하게 사용. */
+    public Query productQuery(String keyword) {
+        SearchProfile p = searchConfigService.getSearchProfile();
+        List<String> fields = searchConfigService.searchFields();
+        Operator op = "and".equals(p.operator()) ? Operator.And : Operator.Or;
+        TextQueryType type = switch (p.multiMatchType()) {
+            case "most_fields" -> TextQueryType.MostFields;
+            case "cross_fields" -> TextQueryType.CrossFields;
+            default -> TextQueryType.BestFields;
+        };
+        return Query.of(q -> q.multiMatch(m -> {
+            m.query(keyword).fields(fields).operator(op).type(type);
+            if (p.minimumShouldMatch() != null && !p.minimumShouldMatch().isBlank()) {
+                m.minimumShouldMatch(p.minimumShouldMatch());
+            }
+            if (!"off".equals(p.fuzziness())) {
+                m.fuzziness(p.fuzziness());
+            }
+            return m;
+        }));
     }
 
     public SearchResult search(String keyword, int size) {
